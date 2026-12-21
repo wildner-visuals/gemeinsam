@@ -1,0 +1,1 @@
+Anouk: dunkel --shadow:none macht box-shadow-Listen ungültig (Rahmen 'jetzt' fehlt), color-scheme fehlt (Datumssymbole dunkel), seg Kontrast hell 3.7

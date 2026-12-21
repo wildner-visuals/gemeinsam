@@ -1,0 +1,7 @@
+import {start} from './h.mjs';
+const t=await start('/Volumes/ORICO/Claude/Apps/Bucket-Shot',{store:{'push.hinweis.v7.Bucket Shot':'1','bucketshot.news':'2026-12-17-sprache-bilder'},init:`window.SpeechRecognition=class{start(){setTimeout(()=>this.onresult({results:[[{transcript:'Glühwein dampft im Gegenlicht nächster Shot Füße im Schnee'}],[{transcript:'Drohne über dem Markt'}]]}),100)}stop(){}}`});
+try{await t.go();await t.ev("[...document.querySelectorAll('.btn')].find(b=>b.textContent=='Beispiel laden').click();return 1");await t.sleep(400);await t.tap('.karte');await t.sleep(400);await t.shot('s1');
+await t.tap('.sprich');await t.tap('.mikro');await t.sleep(500);await t.shot('s2',false);await t.ev("[...document.querySelectorAll('.sheet .btn')].find(b=>b.textContent=='Übernehmen').click();return 1");await t.sleep(500);
+console.log(await t.ev("return JSON.parse(localStorage['bucketshot.v1']).projekte[0].shots.slice(-3).map(s=>[s.titel,s.kat])"));
+await t.tap('.bild-knopf');await t.sleep(300);await t.shot('s3',false);console.log(await t.check(),t.err,[...t.blocked]);
+await t.ev("document.body.innerHTML='<div style=\"display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:8px;font:11px sans-serif\">'+Object.entries(ShotBild.alle).map(([k,v])=>'<div><svg viewBox=\"0 0 160 100\">'+v[0]+'</svg>'+k+'</div>').join('')+'</div>';return 1");await t.shot('s4');}finally{await t.end();}
