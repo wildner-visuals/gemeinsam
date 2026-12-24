@@ -8,6 +8,8 @@ export async function start(dir,{w=390,h=844,dark=true,store={},init='',mock=nul
   await new Promise(a=>srv.listen(0,'127.0.0.1',a)); const port=srv.address().port;
   const prof=fs.mkdtempSync(path.join(os.tmpdir(),'apptest-'));
   const ch=spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--remote-debugging-port=0','--user-data-dir='+prof,'--no-first-run','--hide-scrollbars','about:blank'],{stdio:['ignore','ignore','pipe']});
+  // Test-Chrome nie verwaist zurücklassen, auch bei Fehler oder Abbruch (Fable-Check 4.3)
+  process.once('exit',()=>ch.kill()); for(const z of ['SIGINT','SIGTERM','SIGHUP'])process.once(z,()=>process.exit(1));
   const ws=await new Promise((a,b)=>{let s='';ch.stderr.on('data',d=>{s+=d;const m=s.match(/ws:\/\/\S+/);if(m)a(m[0]);});setTimeout(()=>b(new Error('chrome')),20000)});
   const dp=new URL(ws).port; const tabs=await (await fetch(`http://127.0.0.1:${dp}/json`)).json();
   const s=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl); await new Promise(a=>s.onopen=a);
