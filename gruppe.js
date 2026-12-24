@@ -23,6 +23,9 @@
   };
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  // Codes sehen aus wie ABC-DEF-GHJ; ohne Bindestriche oder mit Leerzeichen getippt gelten sie auch
+  const codeAus = (t) => { const s = t.toUpperCase().replace(/[^A-Z0-9]/g, ''); return s.length === 9 ? s.replace(/(...)(...)(...)/, '$1-$2-$3') : t.trim().toUpperCase(); };
+
   // Synchron, damit der Abgleich vor dem Start der App abgeschlossen ist.
   const rpc = (fn, body) => {
     const x = new XMLHttpRequest();
@@ -220,7 +223,7 @@
       '<p>' + (l.length ? W.startLeer : W.uebernehmen) + '</p>' +
       '<button data-aktion="anlegen">' + W.anlegen + '</button>' +
       '<h3>' + W.beitrittTitel + '</h3>' +
-      '<input id="g-code" class="code" placeholder="ABCD-EFGH" autocomplete="off" spellcheck="false">' +
+      '<input id="g-code" class="code" placeholder="ABC-DEF-GHJ" autocomplete="off" spellcheck="false">' +
       '<button data-aktion="beitreten">' + W.beitreten + '</button>' +
       '<div class="fehler" id="g-fehler">' + esc(fehlerText || '') + '</div>' +
       '<button class="zart" data-aktion="zu">Schließen</button>';
@@ -239,7 +242,7 @@
             anlegen(name); return location.reload();
           }
           if (aktion === 'beitreten') {
-            const c = el.querySelector('#g-code').value.trim().toUpperCase();
+            const c = codeAus(el.querySelector('#g-code').value);
             if (!c) return fehler(W.codePflicht);
             beitreten(c); return location.reload();
           }
@@ -261,7 +264,7 @@
       '<input id="g-name" placeholder="' + W.torName + '" maxlength="40" autocomplete="off">' +
       '<button data-aktion="anlegen">' + W.anlegen + '</button>' +
       '<div class="tor-oder">oder</div>' +
-      '<input id="g-code" class="code" placeholder="ABCD-EFGH" autocomplete="off" spellcheck="false">' +
+      '<input id="g-code" class="code" placeholder="ABC-DEF-GHJ" autocomplete="off" spellcheck="false">' +
       '<button class="zart" data-aktion="beitreten">' + W.beitreten + '</button>' +
       '<div class="fehler" id="g-fehler" role="alert"></div>', 'gruppe-tor');
     const fehler = (t) => { el.querySelector('#g-fehler').textContent = t; };
@@ -276,7 +279,7 @@
       } catch (e) { fehler(W.anlegenFehler); }
     };
     el.querySelector('[data-aktion="beitreten"]').onclick = () => {
-      const code = el.querySelector('#g-code').value.trim().toUpperCase();
+      const code = codeAus(el.querySelector('#g-code').value);
       if (!code) return fehler(W.codePflicht);
       try { beitreten(code); location.reload(); }
       catch (e) { fehler(e.message === 'Der Gruppencode stimmt nicht.' ? W.codeFalsch : W.beitrittFehler); }
